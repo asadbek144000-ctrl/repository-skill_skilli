@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect language
+        run: |
+          if [ -f package.json ]; then echo "language=node" >> "$GITHUB_OUTPUT"; fi
+        id: detect
+
+      - name: Node setup
+        if: steps.detect.outputs.language == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        if: steps.detect.outputs.language == 'node'
+        run: npm ci
+
+      - name: Test
+        if: steps.detect.outputs.language == 'node'
+        run: npm test
